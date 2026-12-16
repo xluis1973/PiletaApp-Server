@@ -127,3 +127,11 @@ dist
 .pnp.*
 #Imagenes
 *.jpg
+
+# Datos privados de despliegue y fotografias
+.env.*
+!.env.example
+public/upload/*
+*.sql
+*.key
+*.pem

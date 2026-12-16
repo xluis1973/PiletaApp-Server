@@ -1,10 +1,21 @@
-import {Sequelize} from 'sequelize';
+import { Sequelize } from 'sequelize';
 
-const db= new Sequelize('pileta','root','',{
-    host: 'localhost',
-    dialect:'mysql',
-    port:3308,
-    //logging:false
-});
+function required(name: string): string {
+    const value = process.env[name];
+    if (!value) throw new Error(`Falta la variable de entorno ${name}`);
+    return value;
+}
+
+const db = new Sequelize(
+    required('DB_NAME'),
+    required('DB_USER'),
+    required('DB_PASSWORD'),
+    {
+        host: required('DB_HOST'),
+        port: Number(process.env.DB_PORT || 3306),
+        dialect: 'mysql',
+        logging: false
+    }
+);
 
 export default db;

@@ -1,3 +1,4 @@
+import { guardarFoto } from '../classes/foto';
 import { Request, response, Response } from "express";
 import path from 'path';
 import Titular from '../models/titular.model';
@@ -32,8 +33,7 @@ export const getTitular=async (req:any,resp:Response)=>{
 export const getTitularPorNro=async (req:Request,resp:Response)=>{
 
     const nro=req.query.nroAfiliado;
-    console.log("parametros ",req.query);
-  
+
     const titular=await Titular.findOne({
         where:{
             nroAfiliado:nro
@@ -69,28 +69,7 @@ export const crearTitular=async(req:Request,resp:Response)=>{
             });
         }
 
-        console.log("Previo");
-        var nombreArchivo:string="";
-        if(body.foto!=""){
-            var foto=body.foto;
-            var fs=require("fs");
-             nombreArchivo=""+body.nroAfiliado+""+body.dni+".jpg";
-            fs.writeFile("public/upload/"+nombreArchivo,foto,'base64',(err:any)=>{
-
-                if (err)
-                 {   console.log("error", err);}
-                else {
-                        console.log("Archivo guardado satisfactoriamente\n");
-                        
-                        
-                }
-
-            });
-          
-            
-        }
-
-        body.foto="/upload/"+nombreArchivo,foto;
+        body.foto = await guardarFoto(body);
 
         const titular=Titular.build(body);
         
@@ -121,40 +100,13 @@ export const actualizarTitular=async(req:Request,resp:Response)=>{
 
     try{
 
-        
-        console.log("Previo");
-        var nombreArchivo:string="";
-        if(body.foto!=""){
-            var foto=body.foto;
-            var fs=require("fs");
-             nombreArchivo=""+body.nroAfiliado+""+body.dni+".jpg";
-             
-           await fs.writeFile("public/upload/"+nombreArchivo,foto,'base64',(err:any)=>{
-
-                if (err)
-                 {   console.log("error", err);}
-                else {
-                        console.log("Archivo guardado satisfactoriamente\n");
-                        
-                        
-                }
-
-            });
-           
-            
-        }
-
-        body.foto="/upload/"+nombreArchivo,foto;
+        body.foto = await guardarFoto(body);
 
         const titular=await Titular.update(body,{
             where: {
                 nroAfiliado: body.nroAfiliado,
                 
             }});
-        
-            
-
-            console.log(titular);
 
         resp.json(titular);
         
@@ -177,10 +129,6 @@ export const actualizarTitular=async(req:Request,resp:Response)=>{
 export const borrarTitularPorNro=async (req:Request,resp:Response)=>{
 
     const nro=req.query.nroAfiliado;
-    console.log("parametros ",req.query);
-  
-  
-           
 
         const familia= await Familiar.destroy(
             {where:{

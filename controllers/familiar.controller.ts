@@ -1,3 +1,4 @@
+import { guardarFoto } from '../classes/foto';
 import { Request, response, Response } from "express";
 import Familiar from "../models/familiar.model";
 import { Op } from "sequelize";
@@ -8,7 +9,6 @@ import { Op } from "sequelize";
 export const getFamiliares=async (req:Request,resp:Response)=>{
 
     const familiares=await Familiar.findAll();
-    console.log("Todos ",req.body);
 
     resp.json({familiares});
 };
@@ -48,7 +48,6 @@ export const getFamiliarPorAfiliado=async (req:any,resp:Response)=>{
 export const crearFamiliar=async(req:Request,resp:Response)=>{
 
     const {body}=req;
-    console.log("foto familiar ",body.foto);
 
     try{
 
@@ -65,27 +64,7 @@ export const crearFamiliar=async(req:Request,resp:Response)=>{
             });
         }
 
-        console.log("Previo");
-        var nombreArchivo:string="";
-        if(body.foto!=""){
-            var foto=body.foto;
-            var fs=require("fs");
-             nombreArchivo=""+body.nroAfiliado+""+body.dni+".jpg";
-            fs.writeFile("public/upload/"+nombreArchivo,foto,'base64',(err:any)=>{
-
-                if (err)
-                {   console.log("error", err);}
-               else {
-                       console.log("Archivo guardado satisfactoriamente\n");
-                       
-                       
-               }
-
-            });
-            
-        }
-
-        body.foto="/upload/"+nombreArchivo,foto;
+        body.foto = await guardarFoto(body);
         const familiar=Familiar.build(body);
         
         await familiar.save();
@@ -111,31 +90,10 @@ export const crearFamiliar=async(req:Request,resp:Response)=>{
 export const actualizarFamiliar=async(req:Request,resp:Response)=>{
 
     const {body}=req;
-    console.log("foto familiar ",body.foto);
 
     try{
 
-        console.log("Previo");
-        var nombreArchivo:string="";
-        if(body.foto!=""){
-            var foto=body.foto;
-            var fs=require("fs");
-             nombreArchivo=""+body.nroAfiliado+""+body.dni+".jpg";
-            fs.writeFile("public/upload/"+nombreArchivo,foto,'base64',(err:any)=>{
-
-                if (err)
-                {   console.log("error", err);}
-               else {
-                       console.log("Archivo guardado satisfactoriamente\n");
-                       
-                       
-               }
-
-            });
-            
-        }
-
-        body.foto="/upload/"+nombreArchivo,foto;
+        body.foto = await guardarFoto(body);
         const familiar=await Familiar.update(body,{
             where: {
                 dni: body.dni,
@@ -164,10 +122,6 @@ export const borrarFamiliarPorNro=async (req:Request,resp:Response)=>{
 
     const nro=req.query.nroAfiliado;
     const doc=req.query.dni;
-    console.log("parametros ",req.query);
-  
-  
-           
 
         const familia= await Familiar.destroy({
             where:{
@@ -178,9 +132,6 @@ export const borrarFamiliarPorNro=async (req:Request,resp:Response)=>{
                  
              }}
             });
-
-            console.log(familia);
-       
 
         if(familia){
             resp.json(familia);

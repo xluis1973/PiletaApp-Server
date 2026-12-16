@@ -7,7 +7,7 @@ import Token from '../classes/token';
 
 export const getUsuarios=async (req:Request,resp:Response)=>{
 
-    const usuarios=await Usuario.findAll();
+    const usuarios=await Usuario.findAll({ attributes: { exclude: ['password'] } });
 
     resp.json({usuarios});
 };
@@ -15,7 +15,7 @@ export const getUsuarios=async (req:Request,resp:Response)=>{
 export const getUsuario=async (req:any,resp:Response)=>{
 
     const id=req.usuario._id;
-    const usuario=await Usuario.findByPk(id);
+    const usuario=await Usuario.findByPk(id, { attributes: { exclude: ['password'] } });
     if(usuario && id){
         resp.json(usuario);
     } else {
@@ -87,7 +87,9 @@ export const borrarUsuario=async (req:Request,resp:Response)=>{
             });
         }
         await existeUsuario.update({estado:false});
-        resp.json(existeUsuario);
+        const datos = existeUsuario.get({ plain: true });
+        delete datos.password;
+        resp.json(datos);
 
 }catch(error){
 
@@ -136,8 +138,12 @@ export const actualizarUsuario=async (req:Request,resp:Response)=>{
             });
         }
     
+        if (body.password) body.password = bcrcrypt.hashSync(body.password, 10);
+        else delete body.password;
         await existeUsuario.update(body);
-        resp.json(existeUsuario);
+        const datos = existeUsuario.get({ plain: true });
+        delete datos.password;
+        resp.json(datos);
 
     }catch(error){
 
@@ -166,9 +172,7 @@ export const login=async (req:Request,resp:Response)=>{
                 msg:`No existe un usuario con ese mail`
             });
         }
-        console.log(body.password);
-        console.log(usuarioExiste.getDataValue("password"));
-        console.log(bcrcrypt.compareSync(body.password,usuarioExiste.getDataValue("password")));
+        if (!usuarioExiste.getDataValue('estado')) return resp.status(401).json({ ok: false });
 
         if(bcrcrypt.compareSync(body.password,usuarioExiste.getDataValue("password"))){
             const tokenUser=Token.getJwtToken({
@@ -178,7 +182,6 @@ export const login=async (req:Request,resp:Response)=>{
                 email:usuarioExiste.getDataValue("email")
             });
 
-            console.log("token generado api",tokenUser);
             resp.json({
                 ok:true,
                 token:tokenUser});

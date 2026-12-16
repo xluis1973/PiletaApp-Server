@@ -1,11 +1,14 @@
 import jwt from 'jsonwebtoken';
-import Usuario from '../models/usuario.model';
+
 
 
 export default class Token{
 
-    //Esta es la semilla secreta que tengo en mi aplicación
-    private static seed:string='Luis1973';
+    private static seed: string = (() => {
+        const secret = process.env.JWT_SECRET;
+        if (!secret || secret.length < 32) throw new Error('JWT_SECRET debe tener al menos 32 caracteres');
+        return secret;
+    })();
     private static caducidad:string='30d';
 
     constructor(){}

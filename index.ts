@@ -1,20 +1,11 @@
-import Server from "./classes/server";
+import Server from './classes/server';
 
+async function main() {
+    const server = new Server();
+    await server.start(() => console.log(`Servidor iniciado en el puerto ${server.port}`));
+}
 
-const server=new Server();
-
-//Body parser
-//server.app.use(bodyParser.urlencoded({extended:true}));
-//server.app.use(bodyParser.json());
-
-
-
-
-//Levantar express
-server.start(()=>{
-
-    console.log(`Servidor corriendo ${ server.port }!!! `);
+main().catch(error => {
+    console.error('No se pudo iniciar el servidor:', error.message);
+    process.exit(1);
 });
-
-console.log("Se ha levantado el servidor. Con servicios");
-
