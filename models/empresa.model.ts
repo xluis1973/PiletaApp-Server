@@ -20,7 +20,7 @@ const Empresa =db.define('Empresa',{
     
 
 },
-);
+{ tableName: 'empresas' });
  
 
 

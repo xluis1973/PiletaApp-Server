@@ -15,6 +15,6 @@ const Familiar =db.define('Familiar',{
     telefono:{type:DataTypes.STRING}
 
 
-});
+}, { tableName: 'familiars' });
 
 export default Familiar;

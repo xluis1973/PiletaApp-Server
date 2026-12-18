@@ -39,7 +39,7 @@ const Titular =db.define('Titular',{
     
 
 },
-);
+{ tableName: 'titulars' });
  
 
 

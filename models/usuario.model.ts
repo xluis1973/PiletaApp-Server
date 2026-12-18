@@ -24,7 +24,7 @@ const Usuario =db.define('Usuario',{
     
 
 },
-);
+{ tableName: 'usuarios' });
  
 
 
